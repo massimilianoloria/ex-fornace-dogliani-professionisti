@@ -440,7 +440,6 @@
 
 <nav class="stickybar" id="stickyBar" aria-label="Azioni rapide">
   <a class="btn" href="#contatti">Scrivi per informazioni</a>
-  <a class="btn ghost" href="#contatti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> <span>Email</span></a>
 </nav>
 
 <script>
@@ -503,23 +502,22 @@
    modulo scrive al proprietario.
 
    Per aggiungere un professionista approvato, aggiungere una riga:
-   "codice": { names: ["Nome Cognome", "Secondo Nome"],
+   "codice": { names: ["Nome Cognome"],
                studio: "Studio / Qualifica",
-               emails: ["nome@studio.it", "secondo@studio.it"],
+               emails: ["nome@studio.it"],
                phone: "+39 ..." },
-   names ed emails sono elenchi: uno stesso codice può indicare più
-   professionisti dello stesso studio, ognuno con la propria email;
-   il modulo scrive a TUTTE le email elencate.
+   names ed emails sono elenchi; il modulo scrive a TUTTE le email
+   elencate per quel codice, senza nessuna copia al proprietario.
    L'indirizzo del proprietario (OWNER_EMAIL) non viene MAI mostrato
-   come testo nella pagina: serve solo come copia conoscenza nascosta (bcc) nel
-   mailto del modulo, senza nessuna nota visibile in pagina.
+   come testo nella pagina: serve solo come destinatario diretto del
+   modulo nella vista generica senza codice professionista.
    ============================================================ */
 (function(){
   var OWNER_EMAIL = 'massimilianoloria@icloud.com';
   var PROFESSIONALS = {
-    "tessore-ronconi": {
-      names: ["Matteo Tessore", "Arch. Roberto Ronconi"],
-      emails: ["matteo.tessore@arteprogettazioni.it", "arch.robertoronconi@gmail.com"]
+    "ronconi": {
+      names: ["Arch. Roberto Ronconi"],
+      emails: ["arch.robertoronconi@gmail.com"]
     }
   };
 
@@ -608,7 +606,6 @@
   function mailtoFor(pro, s){
     var to = pro ? pro.emails.join(',') : OWNER_EMAIL;
     var url = 'mailto:' + to.split(',').map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent(s.subject);
-    if(pro){ url += '&bcc=' + encodeURIComponent(OWNER_EMAIL); }
     return url;
   }
   function proNames(pro, s){
@@ -686,24 +683,19 @@
         var to = PRO ? PRO.emails.join(',') : OWNER_EMAIL;
         var url = 'mailto:' + to.split(',').map(encodeURIComponent).join(',')
           + '?subject=' + encodeURIComponent(s.subject)
-          + (PRO ? '&bcc=' + encodeURIComponent(OWNER_EMAIL) : '')
           + '&body=' + encodeURIComponent(lines.join('\n'));
         window.location.href = url;
       });
     }
 
     if(bar){
-      var b1, b2;
+      var b1;
       if(PRO){
         b1 = '<a class="btn" href="' + mailtoFor(PRO, s) + '">' + mailIcon() + ' <span>' + s.stickyWrite + '</span></a>';
-        b2 = PRO.phone
-          ? '<a class="btn ghost" href="tel:' + esc(PRO.phone.replace(/\s+/g,'')) + '"><span>' + esc(s.callLabel) + '</span></a>'
-          : '<a class="btn ghost" href="' + mailtoFor(PRO, s) + '">' + mailIcon() + ' <span>' + s.stickyEmail + '</span></a>';
       } else {
         b1 = '<a class="btn" href="#contatti"><span>' + s.stickyWrite + '</span></a>';
-        b2 = '<a class="btn ghost" href="' + mailtoFor(null, s) + '">' + mailIcon() + ' <span>' + s.stickyEmail + '</span></a>';
       }
-      bar.innerHTML = b1 + b2;
+      bar.innerHTML = b1;
     }
   }
 
